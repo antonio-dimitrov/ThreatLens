@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ThreatLens.Api.Models;
 namespace ThreatLens.Api.Data
 {
-    public class ThreatLensContext : IdentityDbContext<IdentityUser>
+    public class ThreatLensContext : IdentityDbContext<ApplicationUser>
     {
         public ThreatLensContext(DbContextOptions<ThreatLensContext> options) : base(options) { }
 
@@ -19,7 +19,7 @@ namespace ThreatLens.Api.Data
 
             modelBuilder.Entity<Scan>(entity =>
             { 
-                entity.HasOne<IdentityUser>()
+                entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(s => s.UserId)
                 .IsRequired()

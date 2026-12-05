@@ -45,7 +45,6 @@ namespace ThreatLens.Api.DTOs
             return dto;
         }
 
-        // the domain/ip part, written once
         private static void FillDetails(ScanDetailDto dto, Scan scan)
         {
             if (scan.DomainScan != null)

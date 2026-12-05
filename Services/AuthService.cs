@@ -4,18 +4,19 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using ThreatLens.Api.Models;
 
 namespace ThreatLens.Api.Services
 {
     public class AuthService : IAuthService
     {
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly JwtSettings _jwt;
 
         private readonly ILogger<AuthService> _logger;
 
         public AuthService(
-            UserManager<IdentityUser> userManager,
+            UserManager<ApplicationUser> userManager,
             IOptions<JwtSettings> jwtOptions,
             ILogger<AuthService> logger)
         {
@@ -27,7 +28,7 @@ namespace ThreatLens.Api.Services
         public async Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(
                           string email, string password)
         {
-            var user = new IdentityUser { UserName = email, Email = email };
+            var user = new ApplicationUser { UserName = email, Email = email };
             var result = await _userManager.CreateAsync(user, password);
 
             return (result.Succeeded, result.Errors.Select(e => e.Description));
@@ -59,13 +60,24 @@ namespace ThreatLens.Api.Services
             return GenerateToken(user, roles);
         }
 
+        public async Task<(bool Succeeded, IEnumerable<string> Errors)> DeleteUserAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return (false, new[] { "User not found." });
 
-        private string GenerateToken(IdentityUser user, IEnumerable<string> roles)
+            var result = await _userManager.DeleteAsync(user);
+            return (result.Succeeded, result.Errors.Select(e => e.Description));
+        }
+
+
+        private string GenerateToken(ApplicationUser user, IEnumerable<string> roles)
         {
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
                 new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.Sub, user.Email ?? string.Empty),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

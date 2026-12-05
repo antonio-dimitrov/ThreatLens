@@ -38,6 +38,8 @@ namespace ThreatLens.Api
 
             //app.UseHttpsRedirection();
 
+            app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
+
             app.UseAuthentication();
             app.UseAuthorization();
 

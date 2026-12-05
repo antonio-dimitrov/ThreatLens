@@ -23,7 +23,7 @@ Content-Type: application/json
 
 
 ###
-# @name login
+# @name adminLogin
 POST {{rootURL}}/api/auth/jwt-login
 Content-Type: application/json
 
@@ -36,8 +36,9 @@ Content-Type: application/json
 ###
 GET {{rootURL}}/api/scans
 Accept: application/json
-Authorization: Bearer {{login.response.body.$.accessToken}}
+Authorization: Bearer {{login2.response.body.$.accessToken}}
 ###
+
 GET {{rootURL}}/api/scans/15
 Accept: application/json
 Authorization: Bearer {{login2.response.body.$.accessToken}}
@@ -56,10 +57,21 @@ Authorization: Bearer {{login2.response.body.$.accessToken}}
 GET {{rootURL}}/api/admin/scans
 Accept: application/json
 Authorization: Bearer {{login2.response.body.$.accessToken}}
-### 10) NO token on the admin endpoint -> 401 Unauthorized
-GET {{rootURL}}/api/admin/scans
+###
+GET {{rootURL}}/api/admin/users
 Accept: application/json
-Authorization: Bearer {{login2.response.body.$.accessToken}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+###
+DELETE {{rootURL}}/api/admin/users/{userId}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+###
+PUT {{rootURL}}/api/admin/users/{userId}/role
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+{
+  "newRole": "User"
+}
 
 
 

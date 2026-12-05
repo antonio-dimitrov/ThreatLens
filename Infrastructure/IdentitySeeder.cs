@@ -5,42 +5,30 @@ namespace ThreatLens.Api.Infrastructure
 {
     public static class IdentitySeeder
     {
-
-        public static async Task SeedAdminAsync(IServiceProvider services)
+        public static async Task SeedAdminAsync(IServiceProvider serviceProvider)
         {
-            using var scope = services.CreateScope();
-
+            using var scope = serviceProvider.CreateScope();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-            var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-            var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
-                .CreateLogger("IdentitySeeder");
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-            // 1) the role itself
-            if (!await roleManager.RoleExistsAsync(AppRoles.Admin))
-                await roleManager.CreateAsync(new IdentityRole(AppRoles.Admin));
-
-            // 2) which user becomes admin (taken from settings, never hardcoded)
-            var adminEmail = configuration["Seed:AdminEmail"];
-
-            if (string.IsNullOrWhiteSpace(adminEmail))
-                return;
-
-            var user = await userManager.FindByEmailAsync(adminEmail);
-
-            if (user == null)
+            // 1. Създаваме всички роли
+            var roles = new[] { AppRoles.Admin, AppRoles.User, AppRoles.Guest };
+            foreach (var role in roles)
             {
-                logger.LogWarning(
-                    "Seed:AdminEmail is set but no user with that email exists yet. Register first, then restart.");
-                return;
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(role));
+                }
             }
 
-            if (!await userManager.IsInRoleAsync(user, AppRoles.Admin))
+            // 2. Създаваме първия админ (както го имаш досега)
+            var adminEmail = "admin@threatlens.com";
+            if (await userManager.FindByEmailAsync(adminEmail) == null)
             {
-                await userManager.AddToRoleAsync(user, AppRoles.Admin);
-                logger.LogInformation("User {UserId} was added to the Admin role.", user.Id);
+                var adminUser = new ApplicationUser { UserName = adminEmail, Email = adminEmail };
+                await userManager.CreateAsync(adminUser, "AdminPass123!");
+                await userManager.AddToRoleAsync(adminUser, AppRoles.Admin);
             }
         }
-
     }
 }

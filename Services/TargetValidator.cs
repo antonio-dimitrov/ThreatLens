@@ -33,8 +33,6 @@ namespace ThreatLens.Api.Services
             return IPAddress.TryParse(target, out _);
         }
 
-        // add internationalized dns validation
-        // this is simple validation
         private static bool IsValidDomain(string target)
         {
             if (target.Length > 253)

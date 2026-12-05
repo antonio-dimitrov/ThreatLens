@@ -13,7 +13,6 @@ namespace ThreatLens.Api.Infrastructure
            IConfiguration configuration,
            IHostEnvironment environment)
         {
-            // Bind + validate the "Jwt" section; the app refuses to start if it is invalid
             services.AddOptions<JwtSettings>()
                 .Bind(configuration.GetSection(JwtSettings.SectionName))
                 .ValidateDataAnnotations()
@@ -40,14 +39,13 @@ namespace ThreatLens.Api.Infrastructure
                         ValidAudience = jwt.Audience,
 
                         ValidateLifetime = true,
-                        ClockSkew = TimeSpan.FromSeconds(30),   // default is 5 minutes of extra life
+                        ClockSkew = TimeSpan.FromSeconds(30),  
 
                         ValidateIssuerSigningKey = true,
                         IssuerSigningKey = new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(jwt.SecretKey))
                     };
 
-                    // Debug helpers, Development only
                     if (environment.IsDevelopment())
                     {
                         options.Events = new JwtBearerEvents

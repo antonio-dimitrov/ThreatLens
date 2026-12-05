@@ -9,7 +9,6 @@ using ThreatLens.Api.Services;
 
 namespace ThreatLens.Api.Controllers
 {
-    // Regular users: they only ever see THEIR OWN scans
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
@@ -30,7 +29,7 @@ namespace ThreatLens.Api.Controllers
         public async Task<ActionResult<List<ScanResponseDto>>> GetScans()
         {
             var scans = await _scanService.GetAllScansAsync(UserId);
-            return Ok(scans.Select(s => s.ToDto()).ToList());      // CHANGE: shared mapping
+            return Ok(scans.Select(s => s.ToDto()).ToList());     
         }
 
         [HttpGet("{id}")]

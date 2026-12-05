@@ -32,7 +32,6 @@ namespace ThreatLens.Api.Services
         {
             var apiKey = _configuration["VirusTotal:ApiKey"];
 
-            // our own configuration problem: a plain exception (the client gets a generic 500)
             if (string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException("VirusTotal API key is not configured.");
 
@@ -45,7 +44,6 @@ namespace ThreatLens.Api.Services
             {
                 response = await _httpClient.SendAsync(request);
             }
-            // CHANGE #2: timeouts and network failures become clean, client-safe errors
             catch (TaskCanceledException ex)
             {
                 throw new VirusTotalException(
@@ -61,7 +59,6 @@ namespace ThreatLens.Api.Services
             {
                 if (!response.IsSuccessStatusCode)
                 {
-                    // CHANGE #3: the raw VirusTotal error goes to the LOG only, never to the client
                     var errorBody = await response.Content.ReadAsStringAsync();
                     _logger.LogWarning(
                         "VirusTotal returned {StatusCode} for {Path}: {Body}",
@@ -75,7 +72,7 @@ namespace ThreatLens.Api.Services
                         HttpStatusCode.TooManyRequests => new VirusTotalException(
                             "Scan limit reached. Please try again in a minute.", 429),
 
-                        // includes 401/403 (bad API key) and 5xx: nothing the user can fix
+                        //anything else
                         _ => new VirusTotalException(
                             "The scan provider is currently unavailable.", 502)
                     };
