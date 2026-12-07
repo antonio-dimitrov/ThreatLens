@@ -65,7 +65,7 @@ Every saved comparison report records its `generationMode` (alongside `isPartial
 ### Repository Structure
 
 ```text
-E:\dotNET projects\
+<repo-root>/
 ├── ThreatLens.Api/                 # .NET 10 REST API, EF Core, Identity, VirusTotal & OTX clients
 │   ├── Controllers/                # Auth, Scans, Profile, AdminScans, AdminUsers
 │   ├── Data/                       # ThreatLensContext (SQL Server DbContext)
@@ -121,9 +121,9 @@ For a complete file-by-file breakdown of `ThreatLens.Api` and `cloudflare-agent`
 - **Cloudflare account** + Wrangler login (`npx wrangler login`) for live Workers AI synthesis *(optional—if `cloudflare-agent` is not running, `ThreatLens.Api` still works via `local-fallback`)*
 
 ### Step 1: Configure `ThreatLens.Api` User Secrets
-Run inside `ThreatLens.Api/`:
+From the repository root, navigate into `ThreatLens.Api/`:
 ```powershell
-cd "E:\dotNET projects\ThreatLens.Api"
+cd ThreatLens.Api
 
 dotnet user-secrets set "Jwt:SecretKey" "<min-32-character-random-secret>"
 dotnet user-secrets set "VirusTotal:ApiKey" "<your-virustotal-api-key>"
@@ -132,16 +132,17 @@ dotnet user-secrets set "CloudflareAgent:SharedSecret" "<shared-secret-matching-
 ```
 
 ### Step 2: Apply EF Core Migrations to MS SQL Server
-Ensure your SQL Server instance is running, then apply migrations:
+Ensure your SQL Server instance is running, then apply migrations from `ThreatLens.Api/`:
 ```powershell
-cd "E:\dotNET projects\ThreatLens.Api"
+cd ThreatLens.Api
 dotnet ef database update
 ```
 *(Alternatively, run `Update-Database` in Visual Studio's Package Manager Console targeting `ThreatLens.Api`.)*
 
 ### Step 3: Configure & Install `cloudflare-agent`
+From the repository root:
 ```powershell
-cd "E:\dotNET projects\cloudflare-agent"
+cd cloudflare-agent
 npm install
 Copy-Item .dev.vars.example .dev.vars
 ```
@@ -155,27 +156,28 @@ npx wrangler login
 ```
 
 ### Step 4: Install `ThreatLens.ui` Dependencies
+From the repository root:
 ```powershell
-cd "E:\dotNET projects\ThreatLens.ui"
+cd ThreatLens.ui
 npm install
 ```
 
 ### Step 5: Run All Three Services Locally
-Open three terminals:
+Open three terminals at the repository root:
 
 1. **Cloudflare Agent** (`http://127.0.0.1:8787`):
    ```powershell
-   cd "E:\dotNET projects\cloudflare-agent"
+   cd cloudflare-agent
    npm run dev
    ```
 2. **ThreatLens.Api** (`http://localhost:5116`):
    ```powershell
-   cd "E:\dotNET projects\ThreatLens.Api"
+   cd ThreatLens.Api
    dotnet run --launch-profile http
    ```
 3. **ThreatLens.ui** (`http://localhost:5173`, proxies `/api` to `http://localhost:5116`):
    ```powershell
-   cd "E:\dotNET projects\ThreatLens.ui"
+   cd ThreatLens.ui
    npm run dev
    ```
 
