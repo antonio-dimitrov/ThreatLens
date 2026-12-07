@@ -1,0 +1,3 @@
+# Copy this file to .dev.vars (gitignored) and set a matching secret in ThreatLens.Api user secrets:
+# dotnet user-secrets set "CloudflareAgent:SharedSecret" "<same-value>"
+AGENT_SHARED_SECRET=replace-with-local-dev-secret

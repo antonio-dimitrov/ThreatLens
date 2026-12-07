@@ -1,0 +1,42 @@
+/*
+ * File: wrangler.jsonc
+ * Purpose:
+ *   Cloudflare Workers & Agents runtime configuration for the isolated threatlens-comparison-agent service.
+ * Responsibilities:
+ *   - Declares the Worker entry point (src/index.ts) and enables nodejs_compat required by the Agents SDK.
+ *   - Binds Cloudflare Workers AI (env.AI) and the SQLite-backed Durable Object class (ComparisonAgent).
+ *   - Sets non-secret runtime defaults (vars.AI_MODEL); secrets (AGENT_SHARED_SECRET) live exclusively
+ *     in gitignored .dev.vars locally or `wrangler secret put` in production.
+ * Inputs / Outputs & Key Dependencies:
+ *   - Consumed by Wrangler CLI (`npm run dev`, `wrangler deploy --dry-run`, `npm run deploy`).
+ *   - Maps Durable Object class ComparisonAgent exported from src/index.ts / src/agent.ts.
+ * Failure / Fallback Behavior:
+ *   - If AI_MODEL is overridden with an invalid ID, src/agent.ts falls back to its built-in default model.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threatlens-comparison-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ComparisonAgent",
+        "class_name": "ComparisonAgent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ComparisonAgent"]
+    }
+  ],
+  "vars": {
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  }
+}
